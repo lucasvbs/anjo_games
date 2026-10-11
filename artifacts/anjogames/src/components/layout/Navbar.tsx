@@ -1,15 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
-import { Menu, ArrowUpRight } from 'lucide-react';
+import { Menu, ArrowUpRight, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CONFIG } from '@/data/content';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { usePwaInstall } from '@/hooks/use-pwa-install';
 
 const PORTAL_URL = 'https://portalanjogames.bubbleapps.io/version-test';
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
+  const { canOfferInstall, isIos, isAndroid, promptInstall } = usePwaInstall();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,6 +36,25 @@ export function Navbar() {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  const handleInstallClick = async () => {
+    const promptShown = await promptInstall();
+    if (!promptShown) setInstallGuideOpen(true);
+  };
+
+  const installButton = (testId: string, className: string) => (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      data-testid={testId}
+      onClick={handleInstallClick}
+      className={className}
+    >
+      <Download aria-hidden="true" className="mr-2 h-4 w-4" />
+      Instalar app
+    </Button>
+  );
 
   return (
     <header 
@@ -77,6 +99,11 @@ export function Navbar() {
           >
             Portal Online <ArrowUpRight className="h-4 w-4" />
           </a>
+          {canOfferInstall &&
+            installButton(
+              'button-install-app-desktop',
+              'rounded-full text-sm font-bold text-foreground hover:bg-secondary',
+            )}
           <Dialog>
             <DialogTrigger asChild>
               <Button className="rounded-full font-bold px-6">
@@ -129,6 +156,11 @@ export function Navbar() {
                 >
                   Portal Online <ArrowUpRight className="h-5 w-5" />
                 </a>
+                {canOfferInstall &&
+                  installButton(
+                    'button-install-app-mobile',
+                    'w-fit justify-start px-5 py-3 text-lg font-bold',
+                  )}
               </nav>
               <div className="pb-8">
                 <Dialog>
@@ -154,6 +186,20 @@ export function Navbar() {
           </Sheet>
         </div>
       </div>
+      <Dialog open={installGuideOpen} onOpenChange={setInstallGuideOpen}>
+        <DialogContent className="sm:max-w-md bg-card border-border">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-serif">Instale o AnjoGames</DialogTitle>
+            <DialogDescription className="text-base leading-relaxed">
+              {isIos
+                ? 'No Safari do iPhone ou iPad, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Depois toque em Adicionar.'
+                : isAndroid
+                  ? 'No Chrome do Android, abra o menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.'
+                  : 'Use a opção de instalação no menu do navegador para adicionar o AnjoGames à tela inicial.'}
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }
