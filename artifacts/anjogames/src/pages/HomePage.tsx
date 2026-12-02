@@ -17,8 +17,8 @@ export default function HomePage() {
       
       <main className="flex-1">
         <Hero />
-        <CantaCerrado />
         <Panamericano />
+        <CantaCerrado />
         <Mission />
         <Projects />
         <Gallery />
