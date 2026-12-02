@@ -23,6 +23,7 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
+    { name: 'Panamericano', href: '#panamericano' },
     { name: 'Projetos', href: '#projetos' },
     { name: 'Galeria', href: '#galeria' },
     { name: 'Transparência', href: '#transparencia' },
